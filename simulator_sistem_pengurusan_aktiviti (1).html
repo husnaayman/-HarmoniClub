@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="ms" class="h-full bg-slate-50/50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HarmoniClub: Portal Aktiviti Kelab & Pembantu Maya Aura</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Custom scrollbar style for Chatbot container */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #e2e8f0;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="h-full text-slate-700 flex flex-col antialiased">
+
+    <!-- TOP HEADER / BRAND NAVIGATION -->
+    <header class="bg-white/80 backdrop-blur-md border-b border-violet-100/80 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="bg-gradient-to-tr from-violet-300 via-pink-300 to-amber-200 text-white p-2.5 rounded-2xl shadow-sm">
+                    <i class="fa-solid fa-wand-magic-sparkles text-lg text-violet-700 animate-pulse"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-extrabold tracking-tight bg-gradient-to-r from-violet-600 to-fuchsia-500 bg-clip-text text-transparent">HarmoniClub</h1>
+                    <p class="text-[10px] text-slate-400 font-semibold">Hub Aktiviti Komuniti & Pembantu Maya Aura</p>
+                </div>
+            </div>
+            
+            <!-- INTERACTIVE SIMULATION SELECTOR -->
+            <div class="flex bg-slate-100/80 p-1.5 rounded-2xl border border-slate-200/50 shadow-inner gap-1">
+                <button onclick="switchRole('member')" id="btn-role-member" class="px-4 py-1.5 text-xs font-semibold rounded-xl transition-all duration-300 flex items-center gap-1.5 bg-white text-violet-600 shadow-sm border border-violet-100">
+                    <i class="fa-solid fa-graduation-cap text-violet-500"></i> Portal Ahli
+                </button>
+                <button onclick="switchRole('admin')" id="btn-role-admin" class="px-4 py-1.5 text-xs font-semibold rounded-xl transition-all duration-300 flex items-center gap-1.5 text-slate-500 hover:text-slate-800">
+                    <i class="fa-solid fa-user-shield"></i> Urus Setia Admin
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- NOTIFICATION POPUP (Toast Simulator) -->
+    <div id="toast-notification" class="fixed top-20 right-5 z-50 transform translate-y-[-150%] transition-transform duration-500 bg-white/95 backdrop-blur-md text-slate-800 px-5 py-4 rounded-2xl shadow-xl border border-violet-100 flex items-center space-x-3 max-w-sm">
+        <span id="toast-icon" class="text-violet-500"></span>
+        <p id="toast-msg" class="text-xs font-semibold leading-relaxed"></p>
+    </div>
+
+    <!-- MAIN BODY AREA -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 flex flex-col lg:flex-row gap-6">
+
+        <!-- PORTAL AHLI VIEW -->
+        <section id="view-member" class="flex-1 flex flex-col gap-6">
+            <!-- Pelajar Profile Summary Card -->
+            <div class="bg-gradient-to-r from-violet-300 via-indigo-300 to-sky-300 text-slate-800 p-6 rounded-3xl shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border border-white">
+                <div class="flex items-center space-x-4">
+                    <div class="bg-white/50 p-3 rounded-2xl backdrop-blur-md text-violet-700 shadow-xs">
+                        <i class="fa-solid fa-face-smile text-2xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-800">Portal Ahli: <span id="member-profile-name">Nur Aliah</span></h2>
+                        <p class="text-[11px] text-slate-600 font-semibold flex items-center gap-1.5 mt-0.5"><i class="fa-solid fa-id-card text-violet-500/70"></i> Matrik: 20241192 | E-mel: aliah@student.edu.my</p>
+                    </div>
+                </div>
+                <button onclick="openModal('modal-edit-profile')" class="bg-white/80 hover:bg-white text-slate-700 text-xs font-bold py-2 px-4 rounded-xl transition duration-200 border border-slate-200/50 shadow-xs">
+                    <i class="fa-solid fa-user-pen mr-1 text-violet-500"></i> Edit Profil
+                </button>
+            </div>
+
+            <!-- Grid: Aktiviti Tersedia & Rekod Aktiviti -->
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                <!-- Lajur Kiri: Direktori Aktiviti Pelajar -->
+                <div class="xl:col-span-2 space-y-6">
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+                        <div class="flex items-center justify-between mb-5">
+                            <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                                <span class="bg-violet-50 p-1.5 rounded-lg text-violet-600"><i class="fa-solid fa-compass"></i></span>
+                                Teroka Aktiviti Kelab
+                            </h3>
+                            <span class="text-xs text-slate-400 font-bold" id="activity-count">Sila daftar sebelum kapasiti penuh</span>
+                        </div>
+                        
+                        <!-- Senarai Kad Aktiviti Secara Dinamik -->
+                        <div id="member-activities-container" class="space-y-4">
+                            <!-- Dijana Dinamik Oleh JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lajur Kanan: Status & Rekod Kehadiran Saya -->
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+                        <h3 class="font-bold text-slate-800 text-sm mb-5 flex items-center gap-2">
+                            <span class="bg-indigo-50 p-1.5 rounded-lg text-indigo-600"><i class="fa-solid fa-ticket"></i></span>
+                            Tiket Aktiviti Saya
+                        </h3>
+                        
+                        <div id="member-registrations-container" class="space-y-3">
+                            <!-- Dijana Dinamik Oleh JS -->
+                        </div>
+                    </div>
+
+                    <!-- Kad Pengimbas Kehadiran Kod QR -->
+                    <div class="bg-gradient-to-b from-violet-50/50 to-indigo-50/20 p-6 rounded-3xl border border-violet-100/50 text-center">
+                        <div class="bg-white p-3.5 rounded-2xl inline-block shadow-xs mb-3 border border-violet-100/50 text-violet-500">
+                            <i class="fa-solid fa-qrcode text-3xl"></i>
+                        </div>
+                        <h4 class="font-bold text-xs text-slate-800 mb-1">Simulasi Imbas Kehadiran</h4>
+                        <p class="text-[11px] text-slate-400 mb-4 leading-relaxed">Urus setia kelab akan memaparkan kod QR. Klik di bawah untuk mengimbas secara maya menggunakan peranti anda.</p>
+                        <button onclick="triggerQRScanSimulation()" class="w-full bg-violet-600 hover:bg-violet-700 text-white font-semibold text-xs py-2.5 rounded-xl transition shadow-xs hover:shadow-sm">
+                            <i class="fa-solid fa-camera mr-1"></i> Mulakan Imbasan QR
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- URUS SETIA ADMIN VIEW -->
+        <section id="view-admin" class="flex-1 hidden flex flex-col gap-6">
+            <!-- Statistik Dashboard Ringkas -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-slate-400 text-[10px] font-bold tracking-wider uppercase">Aktiviti</p>
+                        <p id="stat-total-activities" class="text-xl font-extrabold text-slate-800 mt-0.5">3</p>
+                    </div>
+                    <div class="bg-violet-50 p-2 rounded-xl text-violet-500 text-sm"><i class="fa-solid fa-calendar-days"></i></div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-slate-400 text-[10px] font-bold tracking-wider uppercase">Ahli Pelajar</p>
+                        <p id="stat-total-members" class="text-xl font-extrabold text-slate-800 mt-0.5">2</p>
+                    </div>
+                    <div class="bg-sky-50 p-2 rounded-xl text-sky-500 text-sm"><i class="fa-solid fa-user-group"></i></div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-slate-400 text-[10px] font-bold tracking-wider uppercase">Penyertaan Lulus</p>
+                        <p id="stat-total-approved" class="text-xl font-extrabold text-emerald-600 mt-0.5">2</p>
+                    </div>
+                    <div class="bg-emerald-50 p-2 rounded-xl text-emerald-500 text-sm"><i class="fa-solid fa-clipboard-check"></i></div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-slate-400 text-[10px] font-bold tracking-wider uppercase">Menunggu (Waitlist)</p>
+                        <p id="stat-total-waitlist" class="text-xl font-extrabold text-amber-600 mt-0.5">0</p>
+                    </div>
+                    <div class="bg-amber-50 p-2 rounded-xl text-amber-500 text-sm"><i class="fa-solid fa-hourglass-half"></i></div>
+                </div>
+            </div>
+
+            <!-- Grid: Management Modul -->
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                <!-- Pengurusan Aktiviti -->
+                <div class="xl:col-span-2 space-y-6">
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+                        <div class="flex items-center justify-between mb-5">
+                            <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                                <span class="bg-violet-50 p-1.5 rounded-lg text-violet-600"><i class="fa-solid fa-folder-open"></i></span>
+                                Pengurusan Aktiviti Kelab
+                            </h3>
+                            <button onclick="openModal('modal-add-activity')" class="bg-violet-600 hover:bg-violet-700 text-white font-semibold text-xs py-2 px-4 rounded-xl transition duration-200 shadow-xs hover:shadow-sm">
+                                <i class="fa-solid fa-plus mr-1"></i> Cipta Program
+                            </button>
+                        </div>
+                        
+                        <!-- Senarai Jadual Urus Setia -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-400 border-b border-slate-100/80">
+                                        <th class="p-3.5 font-bold">Tajuk & Kelab</th>
+                                        <th class="p-3.5 font-bold">Tarikh & Lokasi</th>
+                                        <th class="p-3.5 font-bold">Kapasiti</th>
+                                        <th class="p-3.5 font-bold">Status</th>
+                                        <th class="p-3.5 font-bold text-center">Tindakan</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-activity-table-rows" class="divide-y divide-slate-50">
+                                    <!-- Dijana secara dinamik oleh JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Kelulusan Pendaftaran Peserta -->
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+                        <h3 class="font-bold text-slate-800 text-sm mb-5 flex items-center gap-2">
+                            <span class="bg-indigo-50 p-1.5 rounded-lg text-indigo-600"><i class="fa-solid fa-user-clock"></i></span>
+                            Tapis Permohonan Pelajar
+                        </h3>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-400 border-b border-slate-100/80">
+                                        <th class="p-3.5 font-bold">Pelajar (Matrik)</th>
+                                        <th class="p-3.5 font-bold">Aktiviti Pilihan</th>
+                                        <th class="p-3.5 font-bold">Masa Daftar</th>
+                                        <th class="p-3.5 font-bold">Status Semasa</th>
+                                        <th class="p-3.5 font-bold text-center">Keputusan</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-registrations-table-rows" class="divide-y divide-slate-50">
+                                    <!-- Dijana secara dinamik oleh JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Laporan Graf Penyertaan Bulanan & QR Generator -->
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+                        <h3 class="font-bold text-slate-800 text-sm mb-2 flex items-center gap-2">
+                            <span class="bg-violet-50 p-1.5 rounded-lg text-violet-600"><i class="fa-solid fa-chart-line"></i></span>
+                            Graf Penyertaan
+                        </h3>
+                        <p class="text-[11px] text-slate-400 mb-4 leading-relaxed">Visualisasi bulanan pendaftaran aktiviti untuk menganalisis penglibatan pelajar secara keseluruhan.</p>
+                        <div class="h-48">
+                            <canvas id="monthlyParticipationChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- QR Generator Panel Simulator -->
+                    <div id="admin-qr-generator-panel" class="bg-gradient-to-b from-slate-900 to-slate-950 text-white p-6 rounded-3xl shadow-lg border border-slate-800">
+                        <div class="flex items-center space-x-2 text-violet-400 mb-3">
+                            <i class="fa-solid fa-qrcode"></i>
+                            <h3 class="font-bold text-xs text-white">QR Code Generator</h3>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mb-4 leading-relaxed">Pilih tindakan "Jana QR" dalam senarai aktiviti di atas untuk memaparkan kod kehadiran di sini.</p>
+                        
+                        <div id="qr-display-container" class="bg-white/5 p-4 rounded-2xl flex flex-col items-center justify-center border border-white/5 min-h-[160px]">
+                            <div class="text-center p-2 text-slate-500 text-xs">
+                                <i class="fa-solid fa-satellite-dish text-2xl mb-2 text-slate-600"></i>
+                                <p class="text-[10px]">Menunggu arahan penjanaan...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHATBOT SIDEBAR - SENTIASA KELIHATAN UNTUK SEMUA USER -->
+        <aside class="w-full lg:w-96 flex flex-col bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden h-[580px] lg:h-[650px] sticky top-24">
+            <!-- Chatbot Header -->
+            <div class="bg-gradient-to-r from-violet-400 via-indigo-400 to-violet-500 text-slate-800 p-4 flex items-center justify-between shadow-xs border-b border-violet-100">
+                <div class="flex items-center space-x-3">
+                    <div class="relative">
+                        <div class="bg-white/70 p-2 rounded-xl text-xs backdrop-blur-md text-violet-700 shadow-2xs">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        </div>
+                        <span class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 border-2 border-white animate-pulse"></span>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-xs text-slate-800">Tanya Aura</h3>
+                        <p class="text-[9px] text-slate-500 font-bold">Pembantu Maya HarmoniClub</p>
+                    </div>
+                </div>
+                <button onclick="resetChat()" class="text-slate-500 hover:text-slate-800 transition-colors duration-200 text-xs p-1.5 rounded-lg hover:bg-slate-100" title="Reset Perbualan">
+                    <i class="fa-solid fa-arrows-rotate"></i>
+                </button>
+            </div>
+
+            <!-- Cadangan Kata Kunci Pintas Quick-reply -->
+            <div class="bg-violet-50/30 p-2.5 border-b border-slate-50 flex gap-2 overflow-x-auto custom-scrollbar whitespace-nowrap">
+                <button onclick="askQuickQuestion('minggu_ini')" class="bg-white hover:bg-violet-50 border border-violet-100/50 text-violet-700 text-[10px] px-3 py-1.5 rounded-xl transition duration-200 font-bold shadow-2xs">
+                    <i class="fa-regular fa-calendar-check mr-1 text-violet-400"></i> Minggu ini?
+                </button>
+                <button onclick="askQuickQuestion('cara_daftar')" class="bg-white hover:bg-violet-50 border border-violet-100/50 text-violet-700 text-[10px] px-3 py-1.5 rounded-xl transition duration-200 font-bold shadow-2xs">
+                    <i class="fa-regular fa-compass mr-1 text-violet-400"></i> Cara daftar?
+                </button>
+                <button onclick="askQuickQuestion('sertai_saya')" class="bg-white hover:bg-violet-50 border border-violet-100/50 text-violet-700 text-[10px] px-3 py-1.5 rounded-xl transition duration-200 font-bold shadow-2xs">
+                    <i class="fa-solid fa-user-check mr-1 text-violet-400"></i> Status saya?
+                </button>
+                <button onclick="askQuickQuestion('pegawai_kelab')" class="bg-white hover:bg-violet-50 border border-violet-100/50 text-violet-700 text-[10px] px-3 py-1.5 rounded-xl transition duration-200 font-bold shadow-2xs">
+                    <i class="fa-solid fa-user-tie mr-1 text-violet-400"></i> Hubungi Kelab?
+                </button>
+            </div>
+
+            <!-- Kawasan Perbualan (Chat Log) -->
+            <div id="chat-messages-container" class="flex-1 p-4 overflow-y-auto space-y-4 custom-scrollbar bg-slate-50/30">
+                <!-- Bot Mula Sapa -->
+                <div class="flex items-start space-x-2">
+                    <div class="bg-violet-100 text-violet-600 p-2 rounded-xl text-xs mt-1 shrink-0">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl shadow-xs border border-violet-50/80 max-w-[85%]">
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Hai! Saya adalah <strong>Aura</strong>, pembantu maya anda. Ada sebarang pertanyaan mengenai aktiviti terkini kelab, cara mendaftar atau status kehadiran anda? Tanya sahaja saya!
+                        </p>
+                        <span class="text-[9px] text-slate-400 mt-1.5 block">Aura • Sekarang</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Bar -->
+            <div class="p-3 border-t border-slate-100 bg-white">
+                <form id="chat-input-form" onsubmit="handleChatSubmit(event)" class="flex gap-2">
+                    <input type="text" id="chat-input-field" placeholder="Tulis soalan anda kepada Aura..." autocomplete="off" class="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 outline-none transition-all">
+                    <button type="submit" class="bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-xl transition-all duration-200 text-xs flex items-center justify-center shadow-xs">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white text-slate-400 py-6 border-t border-slate-100 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs space-y-2">
+            <p class="font-bold text-slate-600">HarmoniClub & Pembantu Maya Aura</p>
+            <p class="text-slate-400">Portal Pengurusan Aktiviti Kolej Berasaskan Web yang Elegan, Responsif, & Mesra Pengguna.</p>
+            <p class="text-slate-300">&copy; 2026 Kolej Kediaman Siswa. Hak Cipta Terpelihara.</p>
+        </div>
+    </footer>
+
+    <!-- MODAL 1: TAMBAH AKTIVITI (ADMIN ONLY) -->
+    <div id="modal-add-activity" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-100 animate-slide-up">
+            <div class="bg-gradient-to-r from-violet-400 to-indigo-400 text-slate-800 px-6 py-4 flex items-center justify-between border-b border-slate-100">
+                <h3 class="font-extrabold text-sm"><i class="fa-solid fa-calendar-plus mr-1.5 text-violet-600"></i> Cipta Program/Aktiviti Baru</h3>
+                <button onclick="closeModal('modal-add-activity')" class="text-slate-400 hover:text-slate-800"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="handleCreateActivity(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Tajuk Aktiviti</label>
+                    <input type="text" id="form-act-title" required placeholder="Contoh: Kursus Pengaturcaraan Python" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-1 focus:ring-violet-500 focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Penganjur (Kelab)</label>
+                        <select id="form-act-club" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-1 focus:ring-violet-500 focus:outline-none">
+                            <option value="1">Kelab Teknologi Maklumat</option>
+                            <option value="2">Persatuan Kebudayaan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Kapasiti Peserta</label>
+                        <input type="number" id="form-act-capacity" required min="1" placeholder="Contoh: 30" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-1 focus:ring-violet-500 focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Tarikh Program</label>
+                        <input type="date" id="form-act-date" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-1 focus:ring-violet-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Lokasi</label>
+                        <input type="text" id="form-act-location" required placeholder="Contoh: Dewan Kuliah 2" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-1 focus:ring-violet-500 focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Keterangan / Deskripsi Aktiviti</label>
+                    <textarea id="form-act-desc" rows="3" placeholder="Sila berikan maklumat lanjut mengenai pengisian program..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-1 focus:ring-violet-500 focus:outline-none"></textarea>
+                </div>
+                <div class="flex justify-end space-x-3 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-add-activity')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2 px-4 rounded-xl transition">Batal</button>
+                    <button type="submit" class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold py-2 px-5 rounded-xl transition shadow-xs">Simpan & Hebahkan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: EDIT PROFIL AHLI -->
+    <div id="modal-edit-profile" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full overflow-hidden border border-slate-100">
+            <div class="bg-gradient-to-r from-violet-400 to-indigo-400 text-slate-800 px-5 py-4 flex items-center justify-between border-b border-slate-100">
+                <h3 class="font-extrabold text-sm"><i class="fa-solid fa-user-gear mr-1.5 text-violet-600"></i> Kemas Kini Maklumat Kendiri</h3>
+                <button onclick="closeModal('modal-edit-profile')" class="text-slate-400 hover:text-slate-800"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="handleUpdateProfile(event)" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Nama Penuh</label>
+                    <input type="text" id="form-profile-name" required value="Nur Aliah" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-1 focus:ring-violet-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Nombor Matrik</label>
+                    <input type="text" id="form-profile-matrix" required value="20241192" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-1 focus:ring-violet-500 focus:outline-none">
+                </div>
+                <div class="flex justify-end space-x-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-edit-profile')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2 px-3 rounded-xl transition">Batal</button>
+                    <button type="submit" class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold py-2 px-4 rounded-xl transition shadow-sm">Kemaskini</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- SIMULASI JAVASCRIPT ENGINE & IN-MEMORY DATABASE STATE -->
+    <script>
+        // Simulasi Data Pangkalan Data S-PAK dalam memori (In-Memory Database State)
+        const dbState = {
+            users: [
+                { id: 1, name: "Ahmad Safwan", email: "admin@kolej.edu.my", matrix: "ADM001", role: "admin" },
+                { id: 2, name: "Nur Aliah", email: "aliah@student.edu.my", matrix: "20241192", role: "member" },
+                { id: 3, name: "Muhammad Fahmi", email: "fahmi@student.edu.my", matrix: "20241193", role: "member" }
+            ],
+            clubs: [
+                { id: 1, name: "Kelab Teknologi Maklumat", advisor: "Dr. Noraini Mohd Salleh" },
+                { id: 2, name: "Persatuan Kebudayaan", advisor: "En. Azhar Sulaiman" }
+            ],
+            activities: [
+                { 
+                    id: 1, 
+                    club_id: 1, 
+                    title: "Bengkel Asas Web & PHP", 
+                    description: "Belajar membina aplikasi sistem PHP dengan pangkalan data MariaDB.", 
+                    date: "2026-06-15", 
+                    location: "Makmal Komputer C", 
+                    capacity: 2, // sengaja ditetapkan rendah untuk mensimulasikan waiting list
+                    status: "Upcoming",
+                    token: "TOKEN_WEB_PHP_101"
+                },
+                { 
+                    id: 2, 
+                    club_id: 1, 
+                    title: "Hackathon Inovasi Kampus", 
+                    description: "Cabaran 24 jam untuk membina perisian penyelesaian pintar dalam kolej.", 
+                    date: "2026-06-25", 
+                    location: "Dewan Kuliah Utama", 
+                    capacity: 50, 
+                    status: "Upcoming",
+                    token: "TOKEN_HACKATHON_2026"
+                },
+                { 
+                    id: 3, 
+                    club_id: 2, 
+                    title: "Malam Kebudayaan Warisan", 
+                    description: "Persembahan kebudayaan tradisi melayu dan berbalas pantun interaktif.", 
+                    date: "2026-05-10", 
+                    location: "Dewan Seri Gemilang", 
+                    capacity: 120, 
+                    status: "Completed",
+                    token: "TOKEN_CULTURE_2026"
+                }
+            ],
+            registrations: [
+                { id: 101, user_id: 2, activity_id: 1, date: "2026-06-01 10:30:15", status: "Approved" },
+                { id: 102, user_id: 3, activity_id: 1, date: "2026-06-01 11:15:00", status: "Approved" } // Pendaftaran ahli penuh untuk Bengkel 1
+            ],
+            attendance: [
+                { id: 501, user_id: 2, activity_id: 3, scanned_at: "2026-05-10 20:15:00" }
+            ],
+            faq: [
+                { keyword: "minggu_ini", question: "Aktiviti apa yang akan berlangsung minggu ini?", answer: "Minggu ini kami mempunyai \"Bengkel Asas Web & PHP\" yang dianjurkan oleh Kelab Teknologi Maklumat pada 15 Jun 2026 di Makmal Komputer C." },
+                { keyword: "cara_daftar", question: "Bagaimana cara mendaftar aktiviti?", answer: "Sangat mudah! Log masuk ke portal ahli HarmoniClub, lihat direktori aktiviti kegemaran anda, dan klik butang \"Daftar Sekarang\" secara terus." },
+                { keyword: "tarikh_program", question: "Bilakah tarikh program akan datang?", answer: "Program terdekat kami adalah Bengkel Asas Web & PHP (15 Jun 2026) dan Hackathon Inovasi Kampus (25 Jun 2026)." },
+                { keyword: "pegawai_kelab", question: "Siapa pegawai kelab?", answer: "Anda boleh menghubungi Dr. Noraini Mohd Salleh (Penasihat Kelab IT) atau En. Azhar Sulaiman (Penasihat Kebudayaan) melalui pejabat HEP." },
+                { keyword: "bantuan", question: "Siapa patut dihubungi jika menghadapi ralat pendaftaran?", answer: "Sila hubungi urus setia admin kami yang mesra di talian pejabat atau melalui e-mel rasmi admin@kolej.edu.my." }
+            ]
+        };
+
+        // Pembolehubah Semasa (Active Session)
+        let currentUser = dbState.users[1]; // Lalai: Nur Aliah (Ahli Kelab)
+        let currentRole = 'member'; // 'member' atau 'admin'
+        let participationChart = null; // Menyimpan pembolehubah Chart.js
+
+        // Inisialisasi Apabila Aplikasi Dimuatkan
+        window.onload = function() {
+            renderAll();
+            // PERBAIKAN: Kami TIDAK mulakan graf di sini untuk mengelakkan ralat 'hidden context'
+        }
+
+        // Penukaran Antara Peranan / Paparan (View Controller)
+        function switchRole(role) {
+            currentRole = role;
+            
+            // Urus rupa butang navigasi
+            const btnMember = document.getElementById('btn-role-member');
+            const btnAdmin = document.getElementById('btn-role-admin');
+
+            btnMember.className = "px-4 py-1.5 text-xs font-semibold rounded-xl transition-all duration-300 flex items-center gap-1.5 " + (role === 'member' ? "bg-white text-violet-600 shadow-sm border border-violet-100" : "text-slate-500 hover:text-slate-800");
+            btnAdmin.className = "px-4 py-1.5 text-xs font-semibold rounded-xl transition-all duration-300 flex items-center gap-1.5 " + (role === 'admin' ? "bg-white text-violet-600 shadow-sm border border-violet-100" : "text-slate-500 hover:text-slate-800");
+
+            // Urus keterlihatan panel halaman
+            document.getElementById('view-member').classList.add('hidden');
+            document.getElementById('view-admin').classList.add('hidden');
+
+            if (role === 'member') {
+                document.getElementById('view-member').classList.remove('hidden');
+                currentUser = dbState.users[1]; // Sasar semula ke Nur Aliah
+            } else if (role === 'admin') {
+                document.getElementById('view-admin').classList.remove('hidden');
+                currentUser = dbState.users[0]; // Sasar semula ke Admin Ahmad Safwan
+                
+                // PERBAIKAN: Hanya bina graf apabila Admin View dibuka secara fizikal
+                setTimeout(() => {
+                    if (!participationChart) {
+                        initializeChart();
+                    } else {
+                        updateChartData();
+                    }
+                }, 100);
+            }
+
+            showToast(`Sistem HarmoniClub: Halaman ${role === 'member' ? 'Ahli' : 'Admin'}`, 'info');
+            renderAll();
+        }
+
+        // Toast Notification System (Soft design)
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast-notification');
+            const icon = document.getElementById('toast-icon');
+            const msg = document.getElementById('toast-msg');
+
+            msg.innerText = message;
+            if (type === 'success') {
+                icon.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>';
+            } else if (type === 'error') {
+                icon.innerHTML = '<i class="fa-solid fa-circle-exclamation text-rose-400 text-lg"></i>';
+            } else {
+                icon.innerHTML = '<i class="fa-solid fa-circle-info text-violet-400 text-lg"></i>';
+            }
+
+            toast.classList.remove('translate-y-[-150%]');
+            toast.classList.add('translate-y-0');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0');
+                toast.classList.add('translate-y-[-150%]');
+            }, 4000); // Dilebihkan kepada 4 saat agar sempat dibaca
+        }
+
+        // MODAL MANAGEMENT
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        // Simpan tetapan edit profil secara terus pada form input modal
+        if (document.getElementById('modal-edit-profile')) {
+            document.getElementById('form-profile-name').value = currentUser.name;
+            document.getElementById('form-profile-matrix').value = currentUser.matrix;
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        // ==========================================
+        // SISTEM RENDERING UTAMA (DOM GENERATION)
+        // ==========================================
+        function renderAll() {
+            // Kemaskini Profil Ahli Utama
+            document.getElementById('member-profile-name').innerText = currentUser.name;
+            
+            renderMemberActivities();
+            renderMemberRegistrations();
+            renderAdminDashboard();
+            updateStatistics();
+        }
+
+        // 1. Render Aktiviti Terbuka Pada Portal Ahli
+        function renderMemberActivities() {
+            const container = document.getElementById('member-activities-container');
+            container.innerHTML = '';
+
+            dbState.activities.forEach(act => {
+                const club = dbState.clubs.find(c => c.id === act.club_id);
+                const regCount = dbState.registrations.filter(r => r.activity_id === act.id && r.status !== 'Rejected').length;
+                const isRegistered = dbState.registrations.some(r => r.activity_id === act.id && r.user_id === currentUser.id);
+                
+                let actionBtn = '';
+                if (act.status === 'Completed') {
+                    actionBtn = `<span class="bg-slate-100 text-slate-400 text-xs px-4 py-2 rounded-xl font-bold border border-slate-200/40">Selesai Berlangsung</span>`;
+                } else if (isRegistered) {
+                    const reg = dbState.registrations.find(r => r.activity_id === act.id && r.user_id === currentUser.id);
+                    let regBadgeStyle = reg.status === 'Approved' ? 'text-emerald-700 bg-emerald-50 border-emerald-100' : 'text-amber-700 bg-amber-50 border-amber-100';
+                    actionBtn = `<span class="text-xs font-bold ${regBadgeStyle} border px-4 py-2 rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-circle-check"></i> ${reg.status === 'Approved' ? 'Terdaftar' : 'Senarai Menunggu'}</span>`;
+                } else {
+                    actionBtn = `<button onclick="registerForActivity(${act.id})" class="bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs py-2 px-4 rounded-xl transition duration-200 shadow-xs hover:shadow-sm">Daftar Sekarang</button>`;
+                }
+
+                // Pengiraan warna status
+                let badgeClass = act.status === 'Upcoming' ? 'bg-violet-50 text-violet-600 border-violet-100/70' : 'bg-slate-100 text-slate-500 border-slate-200/40';
+
+                const card = `
+                    <div class="border border-slate-100 bg-slate-50/20 hover:bg-white p-5 rounded-2xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4 transition duration-200 hover:shadow-sm">
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-[9px] font-bold px-2 py-0.5 rounded-lg border ${badgeClass}">${act.status}</span>
+                                <span class="text-[10px] text-slate-400 font-bold flex items-center gap-1"><i class="fa-solid fa-building-user text-slate-300"></i> ${club.name}</span>
+                            </div>
+                            <h4 class="font-bold text-slate-800 text-xs sm:text-sm">${act.title}</h4>
+                            <p class="text-xs text-slate-400 max-w-lg leading-relaxed">${act.description}</p>
+                            <div class="flex flex-wrap gap-x-4 gap-y-1.5 text-[10px] text-slate-400 pt-1">
+                                <span class="flex items-center gap-1"><i class="fa-regular fa-calendar text-violet-400"></i> ${formatDate(act.date)}</span>
+                                <span class="flex items-center gap-1"><i class="fa-solid fa-location-dot text-indigo-400"></i> ${act.location}</span>
+                                <span class="flex items-center gap-1"><i class="fa-solid fa-users text-emerald-400"></i> Kapasiti: ${regCount}/${act.capacity} Peserta</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center shrink-0 w-full md:w-auto justify-end">
+                            ${actionBtn}
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += card;
+            });
+        }
+
+        // 2. Render Status Pendaftaran & Rekod Tiket QR Ahli
+        function renderMemberRegistrations() {
+            const container = document.getElementById('member-registrations-container');
+            container.innerHTML = '';
+
+            const userRegs = dbState.registrations.filter(r => r.user_id === currentUser.id);
+
+            if (userRegs.length === 0) {
+                container.innerHTML = `<p class="text-slate-400 text-xs text-center py-6">Tiada rekod pendaftaran ditemui. Sila daftar program!</p>`;
+                return;
+            }
+
+            userRegs.forEach(reg => {
+                const act = dbState.activities.find(a => a.id === reg.activity_id);
+                if (!act) return; // Guard clause
+                
+                const hasAttended = dbState.attendance.some(a => a.activity_id === act.id && a.user_id === currentUser.id);
+                
+                let badgeColor = '';
+                if (reg.status === 'Approved') badgeColor = 'bg-emerald-50 text-emerald-600 border-emerald-100/50';
+                else if (reg.status === 'Waitlist') badgeColor = 'bg-amber-50 text-amber-600 border-amber-100/50';
+                else if (reg.status === 'Pending') badgeColor = 'bg-indigo-50 text-indigo-600 border-indigo-100/50';
+                else badgeColor = 'bg-rose-50 text-rose-600 border-rose-100/50';
+
+                let attendanceStatus = '';
+                if (hasAttended) {
+                    attendanceStatus = `<span class="text-[9px] font-bold text-emerald-600 bg-emerald-50 border border-emerald-100/80 px-2 py-1 rounded-lg flex items-center gap-1"><i class="fa-solid fa-circle-check"></i> Hadir</span>`;
+                } else if (reg.status === 'Approved') {
+                    attendanceStatus = `<button onclick="simulateScanQR('${act.token}')" class="text-[9px] font-bold text-violet-600 bg-violet-50 hover:bg-violet-100 border border-violet-100/50 transition px-2.5 py-1 rounded-lg shadow-2xs"><i class="fa-solid fa-qrcode mr-1"></i> Sedia Imbas</button>`;
+                } else {
+                    attendanceStatus = `<span class="text-[9px] text-slate-400 font-semibold bg-slate-100/50 border border-slate-200/30 px-2 py-1 rounded-lg"><i class="fa-solid fa-clock-rotate-left"></i> Menunggu Tiket</span>`;
+                }
+
+                const item = `
+                    <div class="border border-slate-100/80 p-4 rounded-2xl bg-slate-50/20 space-y-3.5">
+                        <div class="flex justify-between items-start gap-2">
+                            <h5 class="font-bold text-slate-800 text-xs leading-relaxed">${act.title}</h5>
+                            <span class="text-[8px] font-bold px-2 py-0.5 rounded-lg border uppercase ${badgeColor} shrink-0">${reg.status}</span>
+                        </div>
+                        <div class="flex justify-between items-center pt-2.5 border-t border-slate-50">
+                            <span class="text-[10px] text-slate-400 font-medium">${formatDate(act.date)}</span>
+                            ${attendanceStatus}
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += item;
+            });
+        }
+
+        // 3. Render Dashboard Urus Setia Admin
+        function renderAdminDashboard() {
+            // Render Jadual Aktiviti Admin
+            const actRows = document.getElementById('admin-activity-table-rows');
+            actRows.innerHTML = '';
+
+            dbState.activities.forEach(act => {
+                const club = dbState.clubs.find(c => c.id === act.club_id);
+                const regCount = dbState.registrations.filter(r => r.activity_id === act.id && r.status !== 'Rejected').length;
+
+                const row = `
+                    <tr class="hover:bg-slate-50/40 transition-colors duration-150">
+                        <td class="p-3.5">
+                            <p class="font-bold text-slate-800 text-xs">${act.title}</p>
+                            <p class="text-[10px] text-slate-400 font-semibold">${club.name}</p>
+                        </td>
+                        <td class="p-3.5">
+                            <p class="text-slate-600 font-medium text-xs">${formatDate(act.date)}</p>
+                            <p class="text-[10px] text-slate-400"><i class="fa-solid fa-location-dot text-violet-400"></i> ${act.location}</p>
+                        </td>
+                        <td class="p-3.5 font-bold text-slate-600 text-xs">${regCount} / ${act.capacity}</td>
+                        <td class="p-3.5">
+                            <span class="text-[9px] font-bold px-2 py-0.5 rounded-lg border ${act.status === 'Upcoming' ? 'bg-violet-50 text-violet-600 border-violet-100/50' : 'bg-slate-100 text-slate-500 border-slate-200/50'}">${act.status}</span>
+                        </td>
+                        <td class="p-3.5">
+                            <div class="flex items-center justify-center space-x-1.5">
+                                <button onclick="generateAdminQR('${act.token}', '${act.title}')" class="bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-xl transition" title="Jana Kod QR Pengesahan Kehadiran">
+                                    <i class="fa-solid fa-qrcode mr-1"></i> QR
+                                </button>
+                                <button onclick="deleteActivity(${act.id})" class="bg-rose-50 hover:bg-rose-100 text-rose-500 text-[10px] font-bold px-2.5 py-1.5 rounded-xl transition" title="Padam Aktiviti">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                actRows.innerHTML += row;
+            });
+
+            // Render Jadual Urus Pendaftaran
+            const regRows = document.getElementById('admin-registrations-table-rows');
+            regRows.innerHTML = '';
+
+            dbState.registrations.forEach(reg => {
+                const user = dbState.users.find(u => u.id === reg.user_id);
+                const act = dbState.activities.find(a => a.id === reg.activity_id);
+                if (!user || !act) return; // Guard clause
+                
+                let decisionButtons = '';
+                if (reg.status === 'Pending' || reg.status === 'Waitlist') {
+                    decisionButtons = `
+                        <div class="flex items-center justify-center space-x-1.5">
+                            <button onclick="updateRegistrationStatus(${reg.id}, 'Approved')" class="bg-emerald-500 hover:bg-emerald-600 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold transition">Lulus</button>
+                            <button onclick="updateRegistrationStatus(${reg.id}, 'Rejected')" class="bg-rose-500 hover:bg-rose-600 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold transition">Tolak</button>
+                        </div>
+                    `;
+                } else {
+                    decisionButtons = `<span class="text-slate-400 text-[10px] font-semibold italic">Selesai Tapisan</span>`;
+                }
+
+                let badgeColor = '';
+                if (reg.status === 'Approved') badgeColor = 'bg-emerald-50 text-emerald-600 border-emerald-100/50';
+                else if (reg.status === 'Waitlist') badgeColor = 'bg-amber-50 text-amber-600 border-amber-100/50';
+                else badgeColor = 'bg-violet-50 text-violet-600 border-violet-100/50';
+
+                const row = `
+                    <tr class="hover:bg-slate-50/40 transition-colors duration-150">
+                        <td class="p-3.5">
+                            <p class="font-bold text-slate-800 text-xs">${user.name}</p>
+                            <p class="text-[10px] text-slate-400 font-semibold">Matrik: ${user.matrix}</p>
+                        </td>
+                        <td class="p-3.5 text-slate-700 font-bold text-xs">${act.title}</td>
+                        <td class="p-3.5 text-[10px] text-slate-400 font-medium">${reg.date}</td>
+                        <td class="p-3.5">
+                            <span class="text-[8px] font-bold px-2 py-0.5 rounded-lg border uppercase ${badgeColor}">${reg.status}</span>
+                        </td>
+                        <td class="p-3.5 text-center">
+                            ${decisionButtons}
+                        </td>
+                    </tr>
+                `;
+                regRows.innerHTML += row;
+            });
+        }
+
+        // 4. Pengiraan & Kemaskini Statistik Di Atas Siling Admin
+        function updateStatistics() {
+            document.getElementById('stat-total-activities').innerText = dbState.activities.length;
+            document.getElementById('stat-total-members').innerText = dbState.users.filter(u => u.role === 'member').length;
+            document.getElementById('stat-total-approved').innerText = dbState.registrations.filter(r => r.status === 'Approved').length;
+            document.getElementById('stat-total-waitlist').innerText = dbState.registrations.filter(r => r.status === 'Waitlist').length;
+            document.getElementById('activity-count').innerText = `${dbState.activities.filter(a => a.status === 'Upcoming').length} Program Menanti Anda`;
+        }
+
+        // ==========================================
+        // SISTEM TINDAKAN PENGGUNA (CONTROLLER SIMULATION)
+        // ==========================================
+
+        // Alur Pendaftaran Aktiviti (Menyokong Waiting List Automatik)
+        function registerForActivity(activityId) {
+            const act = dbState.activities.find(a => a.id === activityId);
+            
+            // Semak jika sudah berdaftar
+            const isRegistered = dbState.registrations.some(r => r.activity_id === activityId && r.user_id === currentUser.id);
+            if (isRegistered) {
+                showToast("Anda sudah berdaftar untuk program ini!", "error");
+                return;
+            }
+
+            // Semak Kapasiti Semasa
+            const regCount = dbState.registrations.filter(r => r.activity_id === activityId && r.status !== 'Rejected').length;
+            let finalStatus = 'Approved';
+            let msg = '';
+
+            if (regCount >= act.capacity) {
+                finalStatus = 'Waitlist';
+                msg = `Daftar masuk 'Senarai Menunggu' kerana kapasiti penuh.`;
+            } else {
+                finalStatus = 'Approved';
+                msg = `Pendaftaran ke "${act.title}" berjaya!`;
+            }
+
+            // Simpan ke dbState
+            const newRegId = 100 + dbState.registrations.length + 1;
+            const now = new Date();
+            const dateStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ':' + String(now.getSeconds()).padStart(2, '0');
+
+            dbState.registrations.push({
+                id: newRegId,
+                user_id: currentUser.id,
+                activity_id: activityId,
+                date: dateStr,
+                status: finalStatus
+            });
+
+            showToast(msg, finalStatus === 'Waitlist' ? 'info' : 'success');
+            renderAll();
+            
+            if(participationChart) {
+                updateChartData();
+            }
+        }
+
+        // Admin Meluluskan/Menolak Permohonan
+        function updateRegistrationStatus(regId, newStatus) {
+            const reg = dbState.registrations.find(r => r.id === regId);
+            if (reg) {
+                reg.status = newStatus;
+                showToast(`Pendaftaran pelajar telah diubah kepada: ${newStatus}`, 'success');
+                renderAll();
+                if(participationChart) {
+                    updateChartData();
+                }
+            }
+        }
+
+        // Padam Aktiviti Oleh Admin
+        function deleteActivity(id) {
+            dbState.activities = dbState.activities.filter(a => a.id !== id);
+            // Bersihkan pendaftaran berkaitan
+            dbState.registrations = dbState.registrations.filter(r => r.activity_id !== id);
+            dbState.attendance = dbState.attendance.filter(att => att.activity_id !== id);
+            showToast("Aktiviti telah dikeluarkan daripada sistem.", "success");
+            renderAll();
+            if(participationChart) {
+                updateChartData();
+            }
+        }
+
+        // Tambah Aktiviti Baharu oleh Admin
+        function handleCreateActivity(event) {
+            event.preventDefault();
+            
+            const title = document.getElementById('form-act-title').value;
+            const clubId = parseInt(document.getElementById('form-act-club').value);
+            const capacity = parseInt(document.getElementById('form-act-capacity').value);
+            const date = document.getElementById('form-act-date').value;
+            const location = document.getElementById('form-act-location').value;
+            const description = document.getElementById('form-act-desc').value;
+
+            // PERBAIKAN: Carian ID Kalis Ralat bagi mengelakkan ID pertindihan sekiranya ada aktiviti yang dipadam
+            const newId = dbState.activities.length > 0 ? Math.max(...dbState.activities.map(a => a.id)) + 1 : 1;
+            const randomToken = "TOKEN_" + title.replace(/\s+/g, '_').toUpperCase() + "_" + Math.floor(1000 + Math.random() * 9000);
+
+            dbState.activities.push({
+                id: newId,
+                club_id: clubId,
+                title: title,
+                description: description || "Tiada penerangan lengkap.",
+                date: date,
+                location: location,
+                capacity: capacity,
+                status: "Upcoming",
+                token: randomToken
+            });
+
+            closeModal('modal-add-activity');
+            
+            // PERBAIKAN: Makluman pintar mengingatkan Admin untuk menukar paparan bagi menyemak hasil
+            showToast("Aktiviti berjaya disimpan! Klik butang 'Portal Ahli' di bahagian atas untuk menyemak.", "success");
+            
+            // Set semula borang
+            document.getElementById('form-act-title').value = '';
+            document.getElementById('form-act-capacity').value = '';
+            document.getElementById('form-act-date').value = '';
+            document.getElementById('form-act-location').value = '';
+            document.getElementById('form-act-desc').value = '';
+
+            renderAll();
+            if(participationChart) {
+                updateChartData();
+            }
+        }
+
+        // Kemas Kini Profil Pelajar
+        function handleUpdateProfile(event) {
+            event.preventDefault();
+            const newName = document.getElementById('form-profile-name').value;
+            const newMatrix = document.getElementById('form-profile-matrix').value;
+
+            // Cari ahli semasa (id: 2)
+            const user = dbState.users.find(u => u.id === 2);
+            user.name = newName;
+            user.matrix = newMatrix;
+
+            closeModal('modal-edit-profile');
+            showToast("Maklumat profil anda berjaya dikemaskini!", "success");
+            renderAll();
+        }
+
+        // ==========================================
+        // SISTEM KEHADIRAN QR (SIMULATED QR ENGINE)
+        // ==========================================
+
+        // 1. Admin Menjana QR Code Untuk Diimbas Di Dewan/Makmal
+        function generateAdminQR(token, title) {
+            const container = document.getElementById('qr-display-container');
+            container.innerHTML = `
+                <div class="text-center p-2 animate-fade-in space-y-3">
+                    <p class="text-[10px] font-bold text-violet-400 mb-1 flex items-center justify-center gap-1"><i class="fa-solid fa-wifi animate-pulse"></i> QR AKTIF: ${title}</p>
+                    <div class="bg-white p-3 rounded-2xl inline-block shadow-sm">
+                        <!-- Menggunakan Google Charts API atau Placeholder SVG QR yang boleh diimbas secara simulasi -->
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(token)}" alt="QR Code Kehadiran" class="w-24 h-24 mx-auto">
+                    </div>
+                    <p class="text-[10px] text-slate-400">Gunakan butang "Simulasi Imbas Kehadiran" di portal pelajar untuk menentusahkan kehadiran anda secara langsung.</p>
+                </div>
+            `;
+            showToast(`Kehadiran QR dijana untuk "${title}"!`, 'success');
+        }
+
+        // 2. Simulasi Pengimbas QR Kamera Pelajar
+        function triggerQRScanSimulation() {
+            // Tunjukkan senarai aktiviti yang didaftarkan untuk memilih token (sebagai simulasi menghalakan kamera ke skrin QR)
+            const upcomingRegs = dbState.registrations.filter(r => r.user_id === currentUser.id && r.status === 'Approved');
+            
+            if (upcomingRegs.length === 0) {
+                showToast("Tiada tiket program bertaraf 'Lulus' untuk diimbas ketika ini.", "error");
+                return;
+            }
+
+            // Simulasi popup kamera dengan memilih kod QR mana yang dijumpai
+            let options = upcomingRegs.map(r => {
+                const act = dbState.activities.find(a => a.id === r.activity_id);
+                return { token: act.token, title: act.title };
+            });
+
+            // Dialog simulasi pemilihan imbasan
+            let selectHTML = '';
+            options.forEach(opt => {
+                selectHTML += `<button onclick="confirmSimulatedScan('${opt.token}')" class="w-full text-left bg-slate-50 hover:bg-violet-50 border border-slate-100 p-2.5 rounded-xl text-xs font-bold text-slate-700 flex justify-between items-center transition-all duration-200">
+                    <span>${opt.title}</span>
+                    <i class="fa-solid fa-chevron-right text-violet-500"></i>
+                </button>`;
+            });
+
+            // Masukkan dialog ke bahagian chat log sebagai penutup interaksi kamera
+            const chatbotMessages = document.getElementById('chat-messages-container');
+            const cameraBox = document.createElement('div');
+            cameraBox.className = "flex items-start space-x-2";
+            cameraBox.innerHTML = `
+                <div class="bg-violet-100 text-violet-600 p-2 rounded-xl text-xs mt-1">
+                    <i class="fa-solid fa-camera"></i>
+                </div>
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 w-full max-w-[85%] space-y-3">
+                    <p class="text-xs font-bold text-slate-800">📷 Pengimbas Kamera QR Mudah Alih</p>
+                    <p class="text-[11px] text-slate-500 leading-relaxed">Sistem mengesan imej kod QR di sekeliling anda. Sila pilih kod program yang ingin didaftar kehadiran:</p>
+                    <div class="space-y-1.5">${selectHTML}</div>
+                </div>
+            `;
+            chatbotMessages.appendChild(cameraBox);
+            chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+            showToast("Buka Mod Kamera Simulasi (Lihat di ruangan sembang)", "info");
+        }
+
+        function simulateScanQR(token) {
+            confirmSimulatedScan(token);
+        }
+
+        function confirmSimulatedScan(token) {
+            const act = dbState.activities.find(a => a.token === token);
+            if (!act) {
+                showToast("Token QR tidak sah!", "error");
+                return;
+            }
+
+            // Semak status pendaftaran
+            const reg = dbState.registrations.find(r => r.activity_id === act.id && r.user_id === currentUser.id);
+            if (!reg || reg.status !== 'Approved') {
+                showToast("Pendaftaran anda belum lulus atau anda belum mendaftar aktiviti ini!", "error");
+                return;
+            }
+
+            // Semak jika sudah mendaftar hadir
+            const alreadyAttended = dbState.attendance.some(a => a.activity_id === act.id && a.user_id === currentUser.id);
+            if (alreadyAttended) {
+                showToast("Anda sudah direkodkan HADIR sebelum ini!", "info");
+                return;
+            }
+
+            // Simpan kehadiran
+            dbState.attendance.push({
+                id: dbState.attendance.length + 1,
+                user_id: currentUser.id,
+                activity_id: act.id,
+                scanned_at: new Date().toISOString().replace('T', ' ').substring(0, 19)
+            });
+
+            showToast(`Perekodan Kehadiran Berjaya: ${act.title}!`, "success");
+            renderAll();
+        }
+
+        // ==========================================
+        // SISTEM CHATBOT FAQ AI ENGINE (SIMULATED)
+        // ==========================================
+
+        // Pengendali Hantar Sembang (User Input Handler)
+        function handleChatSubmit(event) {
+            event.preventDefault();
+            const inputField = document.getElementById('chat-input-field');
+            const message = inputField.value.trim();
+
+            if (message === '') return;
+
+            // Papar mesej pengguna pada log
+            appendMessage(message, 'user');
+            inputField.value = '';
+
+            // Proses jawapan chatbot dengan sedikit masa senggang (simulasi muat turun pelayan)
+            setTimeout(() => {
+                processChatbotReply(message);
+            }, 600);
+        }
+
+        function askQuickQuestion(keyword) {
+            if (keyword === 'sertai_saya') {
+                appendMessage("Berapa aktiviti yang saya sertai?", 'user');
+                setTimeout(() => {
+                    // Penjanaan jawapan berdasarkan data dinamik dalam pangkalan data semasa pengguna!
+                    const joinedCount = dbState.registrations.filter(r => r.user_id === currentUser.id).length;
+                    const approvedCount = dbState.registrations.filter(r => r.user_id === currentUser.id && r.status === 'Approved').length;
+                    const waitCount = dbState.registrations.filter(r => r.user_id === currentUser.id && r.status === 'Waitlist').length;
+                    
+                    const reply = `Status akaun anda mencatatkan penyertaan sebanyak **${joinedCount} aktiviti**. (${approvedCount} diluluskan, ${waitCount} dalam senarai menunggu). Sila layari seksyen tiket program untuk imbasan kehadiran QR.`;
+                    appendMessage(reply, 'bot');
+                }, 400);
+                return;
+            }
+
+            const faqItem = dbState.faq.find(f => f.keyword === keyword);
+            if (faqItem) {
+                appendMessage(faqItem.question, 'user');
+                setTimeout(() => {
+                    appendMessage(faqItem.answer, 'bot');
+                }, 400);
+            }
+        }
+
+        function processChatbotReply(userQuery) {
+            const queryLower = userQuery.toLowerCase();
+            let matchedFaq = null;
+
+            // Struktur pemetaan kata kunci yang fleksibel
+            const searchMapping = [
+                { keys: ['minggu ini', 'aktiviti berlangsung', 'minggu_ini'], keyword: 'minggu_ini' },
+                { keys: ['cara daftar', 'mendaftar', 'cara_daftar'], keyword: 'cara_daftar' },
+                { keys: ['tarikh', 'program akan datang', 'bila', 'tarikh_program'], keyword: 'tarikh_program' },
+                { keys: ['sertai', 'aktiviti saya', 'banyak saya', 'sertai_saya'], keyword: 'sertai_saya' },
+                { keys: ['pegawai', 'siapa kelab', 'pensyarah', 'pegawai_kelab'], keyword: 'pegawai_kelab' },
+                { keys: ['bantuan', 'tolong', 'contact', 'admin', 'bantuan'], keyword: 'bantuan' }
+            ];
+
+            // Cari kata kunci terdekat
+            for (const map of searchMapping) {
+                if (map.keys.some(key => queryLower.includes(key))) {
+                    matchedFaq = map.keyword;
+                    break;
+                }
+            }
+
+            if (matchedFaq) {
+                if (matchedFaq === 'sertai_saya') {
+                    const joinedCount = dbState.registrations.filter(r => r.user_id === currentUser.id).length;
+                    const approvedCount = dbState.registrations.filter(r => r.user_id === currentUser.id && r.status === 'Approved').length;
+                    const waitCount = dbState.registrations.filter(r => r.user_id === currentUser.id && r.status === 'Waitlist').length;
+                    
+                    const reply = `Status akaun anda mencatatkan penyertaan sebanyak **${joinedCount} aktiviti**. (${approvedCount} diluluskan, ${waitCount} dalam senarai menunggu). Sila layari seksyen tiket program untuk imbasan kehadiran QR.`;
+                    appendMessage(reply, 'bot');
+                } else {
+                    const faqItem = dbState.faq.find(f => f.keyword === matchedFaq);
+                    appendMessage(faqItem.answer, 'bot');
+                }
+            } else {
+                // Maklum balas jika tidak ditemui langsung dalam pangkalan data
+                const fallbackReply = "Maaf, Aura tidak menemui maklumat terperinci dalam pangkalan data untuk soalan itu. Anda boleh cuba bertanya semula dengan kata kunci ringkas seperti 'aktiviti minggu ini', 'cara mendaftar', 'tarikh program' atau hubungi urus setia kelab di **admin@kolej.edu.my**.";
+                appendMessage(fallbackReply, 'bot');
+            }
+        }
+
+        // Paparkan Mesej Pada Log Sembang
+        function appendMessage(text, sender) {
+            const container = document.getElementById('chat-messages-container');
+            const messageElement = document.createElement('div');
+            messageElement.className = "flex items-start space-x-2 " + (sender === 'user' ? "justify-end" : "");
+
+            const now = new Date();
+            const timeStr = now.getHours() + ':' + String(now.getMinutes()).padStart(2, '0');
+
+            if (sender === 'user') {
+                messageElement.innerHTML = `
+                    <div class="bg-violet-600 text-white p-3.5 rounded-2xl shadow-xs max-w-[85%]">
+                        <p class="text-xs leading-relaxed font-semibold">${text}</p>
+                        <span class="text-[9px] text-violet-200 mt-1.5 block text-right">Anda • ${timeStr}</span>
+                    </div>
+                `;
+            } else {
+                messageElement.innerHTML = `
+                    <div class="bg-violet-100 text-violet-600 p-2 rounded-xl text-xs mt-1 shrink-0">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl shadow-xs border border-violet-50/80 max-w-[85%]">
+                        <p class="text-xs text-slate-600 leading-relaxed">${text}</p>
+                        <span class="text-[9px] text-slate-400 mt-1.5 block">Aura • ${timeStr}</span>
+                    </div>
+                `;
+            }
+
+            container.appendChild(messageElement);
+            // Auto scroll down
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function resetChat() {
+            const container = document.getElementById('chat-messages-container');
+            container.innerHTML = '';
+            appendMessage("Log sembang berjaya dikosongkan. Ada apa lagi yang boleh Aura bantu berkaitan aktiviti kelab kita hari ini?", 'bot');
+        }
+
+        // ==========================================
+        // SISTEM VISUALISASI GRAF (CHART.JS ENGINE)
+        // ==========================================
+        function initializeChart() {
+            const canvas = document.getElementById('monthlyParticipationChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            
+            // Pengiraan penyertaan berdasarkan dbState semasa
+            const dataset = getChartData();
+
+            participationChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Mei', 'Jun (Semasa)', 'Julai', 'Ogos'],
+                    datasets: [{
+                        label: 'Penyertaan Disahkan',
+                        data: dataset,
+                        backgroundColor: 'rgba(124, 58, 237, 0.25)', // Soft purple-violet fill
+                        borderColor: 'rgb(124, 58, 237)', // Soft violet solid stroke
+                        borderWidth: 1.5,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1,
+                                color: '#94a3b8',
+                                font: { size: 9, weight: 'bold' }
+                            },
+                            grid: { color: '#f8fafc' }
+                        },
+                        x: {
+                            ticks: {
+                                color: '#94a3b8',
+                                font: { size: 9, weight: 'bold' }
+                            },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        function getChartData() {
+            // Pengiraan simulasi bulan
+            let meiCount = dbState.registrations.filter(r => r.date && r.date.includes('-05-') && r.status === 'Approved').length + 1; // 1 sedia ada di seeders
+            let junCount = dbState.registrations.filter(r => r.date && r.date.includes('-06-') && r.status === 'Approved').length;
+            
+            return [meiCount, junCount, 0, 0];
+        }
+
+        function updateChartData() {
+            if (participationChart) {
+                participationChart.data.datasets[0].data = getChartData();
+                participationChart.update();
+            }
+        }
+
+        // Utiliti: Format Tarikh Mesra Pengguna
+        function formatDate(dateStr) {
+            const months = ["Jan", "Feb", "Mac", "Apr", "Mei", "Jun", "Jul", "Ogo", "Sep", "Okt", "Nov", "Dis"];
+            const d = new Date(dateStr);
+            if (isNaN(d.getTime())) return dateStr;
+            return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+        }
+    </script>
+</body>
+</html>
